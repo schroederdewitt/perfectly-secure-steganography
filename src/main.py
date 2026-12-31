@@ -112,8 +112,11 @@ def parse_args():
     if cfg_default:
         cfg = update_dct(cfg, cfg_default, overwrite=False)
 
-    # Overwrite cfg with any argparse items that aren't present
-    final_cfg = update_dct(cfg, {k: v for k, v in args.__dict__.items() if v is not None}, overwrite=True)
+    # Flags given on the command line override the config file; argparse defaults only fill in missing keys
+    defaults = vars(parser.parse_args([]))
+    explicit_args = {k: v for k, v in args.__dict__.items() if v is not None and v != defaults[k]}
+    cfg = update_dct(cfg, explicit_args, overwrite=True)
+    final_cfg = update_dct(cfg, {k: v for k, v in args.__dict__.items() if v is not None}, overwrite=False)
 
     return final_cfg
 
